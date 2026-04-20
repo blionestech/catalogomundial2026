@@ -1,8 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@theme {
+  --color-mundial-green: #2D6A4F;
+  --color-mundial-darkGreen: #1B4332;
+  --color-mundial-gold: #E9C46A;
+  --color-mundial-darkGold: #D4A843;
+  --color-mundial-navy: #023047;
+  --color-mundial-cream: #FEFAE0;
+  --color-mundial-red: #D62828;
+  --color-mundial-light: #F8F9FA;
+  --font-heading: "Oswald", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
 
 html {
   scroll-behavior: smooth;
@@ -13,13 +23,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-@layer utilities {
-  .text-shadow {
-    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
-  }
-  .text-shadow-lg {
-    text-shadow: 0 4px 16px rgba(0,0,0,0.5);
-  }
+@utility text-shadow {
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+@utility text-shadow-lg {
+  text-shadow: 0 4px 16px rgba(0,0,0,0.5);
 }
 
 .catalog-grid {
