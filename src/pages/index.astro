@@ -1,0 +1,176 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import CategorySection from '../components/CategorySection.astro';
+import CatalogItem from '../components/CatalogItem.astro';
+import Lightbox from '../components/Lightbox.astro';
+import '../global.css';
+
+const img = (n: number) => `/images/page-${n}.webp`;
+const thumb = (n: number) => `/images/thumbs/page-${n}.webp`;
+
+const playeras = Array.from({ length: 12 }, (_, i) => i + 2);
+const gorras = [14, 15];
+const posters = Array.from({ length: 5 }, (_, i) => i + 16);
+const banderas = [21, 22];
+const banners = [23, 24, 25];
+---
+
+<Layout title="Catálogo Mundial 2026 | Playeras, Gorras, Posters, Banderas y Banners">
+  <Navbar />
+
+  <main class="pt-16">
+    <section class="relative overflow-hidden">
+      <img
+        src={img(1)}
+        alt="Catálogo Bliones Mundial 2026"
+        class="w-full h-auto block"
+        loading="eager"
+        decoding="async"
+      />
+    </section>
+
+    <div class="max-w-7xl mx-auto px-4 py-10 space-y-14">
+      <CategorySection id="playeras" title="Playeras" subtitle="Camisetas con diseños exclusivos del Mundial 2026" icon="👕">
+        {playeras.map((p) => (
+          <CatalogItem src={img(p)} thumb={thumb(p)} alt={`Playera diseño ${p - 1}`} />
+        ))}
+      </CategorySection>
+
+      <CategorySection id="gorras" title="Gorras" subtitle="Gorras edición Mundial 2026" icon="🧢">
+        {gorras.map((p) => (
+          <CatalogItem src={img(p)} thumb={thumb(p)} alt={`Gorra diseño ${p - 13}`} />
+        ))}
+      </CategorySection>
+
+      <CategorySection id="posters" title="Posters" subtitle="Posters decorativos del Mundial 2026" icon="🖼️">
+        {posters.map((p) => (
+          <CatalogItem src={img(p)} thumb={thumb(p)} alt={`Poster diseño ${p - 15}`} />
+        ))}
+      </CategorySection>
+
+      <CategorySection id="banderas" title="Banderas para Negocio" subtitle="Banderas promocionales para tu negocio" icon="🏳️">
+        {banderas.map((p) => (
+          <CatalogItem src={img(p)} thumb={thumb(p)} alt={`Bandera diseño ${p - 20}`} />
+        ))}
+      </CategorySection>
+
+      <CategorySection id="banners" title="Banners" subtitle="Banners publicitarios del Mundial 2026" icon="🚩">
+        {banners.map((p) => (
+          <CatalogItem src={img(p)} thumb={thumb(p)} alt={`Banner diseño ${p - 22}`} />
+        ))}
+      </CategorySection>
+    </div>
+
+    <footer class="mt-10" style="background: #0151ca; backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); border-top: 1px solid rgba(255, 255, 255, 0.15);">
+      <div class="max-w-7xl mx-auto px-4 py-8 text-center">
+        <div class="flex items-center justify-center gap-2 mb-3">
+          <span class="text-xl">⚽</span>
+          <span class="font-heading font-bold text-white text-xl">BLIONES</span>
+        </div>
+        <p class="text-white/70 text-sm">Diseños exclusivos para el Mundial de Fútbol 2026</p>
+        <p class="text-xs mt-1 text-white/40">Catálogo digital {new Date().getFullYear()}</p>
+      </div>
+    </footer>
+  </main>
+
+  <Lightbox />
+
+  <script>
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    let menuOpen = false;
+
+    menuToggle?.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu!.style.maxHeight = menuOpen ? mobileMenu!.scrollHeight + 'px' : '0';
+    });
+
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        menuOpen = false;
+        mobileMenu!.style.maxHeight = '0';
+      });
+    });
+
+    const lightbox = document.getElementById('lightbox');
+    const lbImage = document.getElementById('lb-image') as HTMLImageElement;
+    const lbCounter = document.getElementById('lb-counter');
+    const lbClose = document.getElementById('lb-close');
+    const lbPrev = document.getElementById('lb-prev');
+    const lbNext = document.getElementById('lb-next');
+
+    const allImages: string[] = [];
+    document.querySelectorAll('.catalog-img').forEach((img) => {
+      const full = (img as HTMLImageElement).dataset.full;
+      if (full) allImages.push(full);
+    });
+
+    let currentIndex = 0;
+
+    function showImage(index: number) {
+      if (index < 0 || index >= allImages.length) return;
+      currentIndex = index;
+      lbImage.src = allImages[currentIndex];
+      lbCounter!.textContent = `${currentIndex + 1} / ${allImages.length}`;
+    }
+
+    function openLightbox(fullSrc: string) {
+      const idx = allImages.indexOf(fullSrc);
+      if (idx !== -1) {
+        showImage(idx);
+      } else {
+        lbImage.src = fullSrc;
+      }
+      lightbox!.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    document.querySelectorAll('.catalog-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        const img = item.querySelector('.catalog-img') as HTMLImageElement;
+        const fullSrc = img?.dataset.full;
+        if (fullSrc) openLightbox(fullSrc);
+      });
+    });
+
+    function closeLightbox() {
+      lightbox!.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    lbClose?.addEventListener('click', closeLightbox);
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    lbPrev?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showImage(currentIndex - 1 >= 0 ? currentIndex - 1 : allImages.length - 1);
+    });
+
+    lbNext?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showImage(currentIndex + 1 < allImages.length ? currentIndex + 1 : 0);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox!.classList.contains('active')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') showImage(currentIndex - 1 >= 0 ? currentIndex - 1 : allImages.length - 1);
+      if (e.key === 'ArrowRight') showImage(currentIndex + 1 < allImages.length ? currentIndex + 1 : 0);
+    });
+
+    let touchStartX = 0;
+    lightbox?.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    });
+    lightbox?.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 60) {
+        if (diff > 0) showImage(currentIndex - 1 >= 0 ? currentIndex - 1 : allImages.length - 1);
+        else showImage(currentIndex + 1 < allImages.length ? currentIndex + 1 : 0);
+      }
+    });
+  </script>
+</Layout>
